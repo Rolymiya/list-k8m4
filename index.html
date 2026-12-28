@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>闪婚前信息核对清单（可共享版）</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --surface-soft: #faf8f5;
+      --border: #e5dfd5;
+      --border-strong: #d4cbbd;
+      --text: #2c2825;
+      --text-muted: #6f675e;
+      --text-faint: #9b9288;
+      --accent: #3d5a52;
+      --accent-hover: #314943;
+      --accent-soft: #e9f0ed;
+
+      --verified: #2f6f52;
+      --verified-bg: #ebf5ef;
+      --verified-border: #b9dac9;
+
+      --oral: #a16207;
+      --oral-bg: #fdf6e7;
+      --oral-border: #edd29b;
+
+      --unknown: #9f3a38;
+      --unknown-bg: #fbefef;
+      --unknown-border: #e7c2c1;
+
+      --core: #8a3f2b;
+      --core-bg: #f9ede9;
+
+      --partner: #3b5578;
+      --partner-bg: #eff4fa;
+      --partner-border: #c6d7eb;
+
+      --diff: #9a3412;
+      --diff-bg: #fff4ed;
+      --diff-border: #f3c8ae;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(44, 40, 37, 0.04);
+      --shadow-md: 0 6px 20px rgba(44, 40, 37, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 26px 18px 80px;
+    }
+
+    /* Shared Snapshot Banner */
+    .shared-banner {
+      display: none;
+      background: #eef4f1;
+      border: 1px solid #b9d1c6;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .shared-banner.show {
+      display: flex;
+    }
+
+    .shared-banner.ro {
+      background: #fbf5ec;
+      border-color: #e6cca8;
+    }
+
+    .shared-banner-text {
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .shared-banner-text strong {
+      font-weight: 700;
+    }
+
+    .shared-banner-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .shared-banner-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Header */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 25px;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .hero-badges {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .meta-field input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 14px;
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .meta-field input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .meta-field input:disabled {
+      opacity: 0.72;
+      cursor: default;
+    }
+
+    /* Stats & Progress */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .progress-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .progress-num {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #ece7df;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .progress-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .seg-verified { background: var(--verified); }
+    .seg-oral { background: #d49424; }
+    .seg-unknown { background: #c5605d; }
+    .seg-filled { background: #8a9b95; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+
+    .stat-box:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .stat-box .val {
+      display: block;
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .stat-box .lbl {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .stat-verified .val { color: var(--verified); }
+    .stat-oral .val { color: var(--oral); }
+    .stat-unknown .val { color: var(--unknown); }
+    .stat-core .val { color: var(--core); }
+
+    /* Toolbar */
+    .toolbar {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .chip.compare-active {
+      background: var(--partner);
+      border-color: var(--partner);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 170px;
+      max-width: 260px;
+    }
+
+    .search-box input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 500;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-partner {
+      background: var(--partner);
+      border-color: var(--partner);
+      color: #fff;
+    }
+
+    .btn-partner:hover {
+      background: #2f4664;
+      border-color: #2f4664;
+    }
+
+    .btn-danger {
+      color: var(--unknown);
+    }
+
+    .btn-danger:hover {
+      background: var(--unknown-bg);
+      border-color: var(--unknown-border);
+    }
+
+    .compare-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--partner-bg);
+      border: 1px solid var(--partner-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 12.5px;
+      color: var(--partner);
+    }
+
+    .compare-bar.show {
+      display: flex;
+    }
+
+    /* Section nav */
+    .section-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 16px;
+      scrollbar-width: thin;
+    }
+
+    .nav-pill {
+      flex: 0 0 auto;
+      text-decoration: none;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.15s;
+    }
+
+    .nav-pill:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .nav-pill span {
+      color: var(--text-faint);
+      font-size: 11.5px;
+      margin-left: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Risk Banner */
+    .risk-panel {
+      background: #fdf8f4;
+      border: 1px solid #ead8ca;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+
+    .risk-panel h3 {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      color: var(--core);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .risk-panel p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .risk-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .risk-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #e7c8b8;
+      background: #fff;
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.15s;
+    }
+
+    .risk-tag:hover {
+      border-color: var(--core);
+    }
+
+    .risk-tag.oral {
+      border-color: var(--oral-border);
+      background: var(--oral-bg);
+      color: var(--oral);
+    }
+
+    .risk-tag.unknown {
+      border-color: var(--unknown-border);
+      background: var(--unknown-bg);
+      color: var(--unknown);
+    }
+
+    .risk-tag.unset {
+      color: var(--text-muted);
+    }
+
+    .risk-ok {
+      font-size: 13px;
+      color: var(--verified);
+      font-weight: 500;
+    }
+
+    /* Sections */
+    .section-block {
+      margin-bottom: 26px;
+      scroll-margin-top: 145px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .section-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 3px 0 0;
+    }
+
+    .section-count {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .question-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      scroll-margin-top: 145px;
+    }
+
+    .q-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .q-card.status-verified { border-left-color: var(--verified); }
+    .q-card.status-oral { border-left-color: #d49424; }
+    .q-card.status-unknown { border-left-color: #c5605d; }
+    .q-card.has-diff { background: #fffdfb; }
+
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .q-num {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #efeae2;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex: 0 0 auto;
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .q-label {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .core-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--core);
+      background: var(--core-bg);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .diff-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--diff);
+      background: var(--diff-bg);
+      border: 1px solid var(--diff-border);
+      padding: 0 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .q-hint {
+      font-size: 12px;
+      color: var(--text-faint);
+      margin-top: 2px;
+      font-weight: 400;
+    }
+
+    .status-group {
+      display: inline-flex;
+      gap: 4px;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+    }
+
+    .st-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+
+    .st-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .st-btn:disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .st-btn.active-verified {
+      background: var(--verified-bg);
+      border-color: var(--verified-border);
+      color: var(--verified);
+      font-weight: 600;
+    }
+
+    .st-btn.active-oral {
+      background: var(--oral-bg);
+      border-color: var(--oral-border);
+      color: var(--oral);
+      font-weight: 600;
+    }
+
+    .st-btn.active-unknown {
+      background: var(--unknown-bg);
+      border-color: var(--unknown-border);
+      color: var(--unknown);
+      font-weight: 600;
+    }
+
+    .q-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      font-family: inherit;
+      resize: none;
+      overflow: hidden;
+      min-height: 40px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .q-input::placeholder {
+      color: #b1a89d;
+    }
+
+    .q-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .q-input:disabled {
+      background: #f6f4f0;
+      color: var(--text);
+      opacity: 0.92;
+      cursor: default;
+    }
+
+    /* Compare Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .compare-col-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .partner-box {
+      border: 1px solid var(--partner-border);
+      background: var(--partner-bg);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      min-height: 40px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .partner-box.empty {
+      color: #7c90aa;
+      font-style: normal;
+      font-size: 13px;
+    }
+
+    .mini-status {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .mini-status.verified { background: var(--verified-bg); color: var(--verified); }
+    .mini-status.oral { background: var(--oral-bg); color: var(--oral); }
+    .mini-status.unknown { background: var(--unknown-bg); color: var(--unknown); }
+    .mini-status.none { background: #ece8e2; color: var(--text-faint); }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Footer */
+    .footer-note {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-faint);
+      margin-top: 32px;
+      line-height: 1.75;
+    }
+
+    .save-indicator {
+      font-size: 12px;
+      color: var(--text-faint);
+      margin-left: auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #2c2825;
+      color: #fff;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 120;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 40, 37, 0.38);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal-sm {
+      max-width: 390px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .modal h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .modal-close {
+      border: none;
+      background: transparent;
+      font-size: 22px;
+      line-height: 1;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .modal-close:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .modal p {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 8px 12px 10px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .option-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text);
+      margin-bottom: 9px;
+      cursor: pointer;
+    }
+
+    .check-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .check-row input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+    }
+
+    .check-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .radio-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .radio-pill {
+      flex: 1;
+      min-width: 170px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 13px;
+    }
+
+    .radio-pill input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+    }
+
+    .share-output {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text);
+      resize: vertical;
+      min-height: 76px;
+      word-break: break-all;
+      margin-top: 10px;
+    }
+
+    .note-box {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: #f8f6f2;
+      border-left: 3px solid var(--border-strong);
+      padding: 8px 11px;
+      border-radius: 0 6px 6px 0;
+      margin-top: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .hidden-file {
+      display: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .app {
+        padding: 14px 12px 64px;
+      }
+
+      .hero {
+        padding: 18px 16px;
+      }
+
+      .hero h1 {
+        font-size: 21px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .toolbar {
+        position: static;
+      }
+
+      .search-box {
+        max-width: none;
+        width: 100%;
+      }
+
+      .q-top {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .q-title-wrap {
+        min-width: 0;
+      }
+
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #fff;
+        color: #000;
+      }
+
+      .app {
+        max-width: none;
+        padding: 0;
+      }
+
+      .toolbar,
+      .section-nav,
+      .privacy-badge,
+      .shared-banner,
+      .toast,
+      .modal-backdrop,
+      .save-indicator {
+        display: none !important;
+      }
+
+      .hero,
+      .summary-card,
+      .risk-panel,
+      .q-card {
+        box-shadow: none;
+        border-color: #d5d5d5;
+      }
+
+      .q-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .section-block {
+        margin-bottom: 18px;
+      }
+
+      .st-btn:not(.active-verified):not(.active-oral):not(.active-unknown) {
+        display: none;
+      }
+
+      .q-input,
+      .partner-box {
+        background: #fff;
+        border-color: #ddd;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="shared-banner" id="sharedBanner" role="status">
+      <div class="shared-banner-text">
+        <strong id="sharedBannerTitle">正在查看一份分享的清单</strong>
+        <span class="shared-banner-sub" id="sharedBannerSub">不会自动覆盖你本机已有的记录。</span>
+      </div>
+      <div class="shared-banner-actions" id="sharedBannerActions"></div>
+    </div>
+
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>闪婚前信息核对清单</h1>
+          <p class="hero-sub">支持本机私密填写、生成可共享链接 / 离线快照网页，也支持双方互填后一键对照。</p>
+        </div>
+        <div class="hero-badges">
+          <div class="privacy-badge">🔒 零服务器上传 · 链接数据仅存于 # 片段</div>
+        </div>
+      </div>
+
+      <div class="meta-row">
+        <div class="meta-field">
+          <label for="metaPartner">对方称呼 / 代号（选填）</label>
+          <input id="metaPartner" type="text" placeholder="例如：A先生 / 某同学" />
+        </div>
+        <div class="meta-field">
+          <label for="metaKnownDate">认识日期（选填）</label>
+          <input id="metaKnownDate" type="date" />
+        </div>
+        <div class="meta-field">
+          <label for="metaPlanDate">计划领证日期（选填）</label>
+          <input id="metaPlanDate" type="date" />
+        </div>
+      </div>
+    </header>
+
+    <section class="summary-card" aria-label="填写与核实进度">
+      <div class="progress-head">
+        <span class="progress-title" id="progressTitle">整体填写进度</span>
+        <span class="progress-num" id="progressText">已填写 0 / 59（0%）</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-seg seg-verified" id="segVerified" style="width: 0%"></div>
+        <div class="progress-seg seg-oral" id="segOral" style="width: 0%"></div>
+        <div class="progress-seg seg-unknown" id="segUnknown" style="width: 0%"></div>
+        <div class="progress-seg seg-filled" id="segFilled" style="width: 0%"></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box" data-quick-filter="filled">
+          <span class="val" id="statFilled">0</span>
+          <span class="lbl">已填写</span>
+        </div>
+        <div class="stat-box stat-verified" data-quick-filter="verified">
+          <span class="val" id="statVerified">0</span>
+          <span class="lbl">已核实</span>
+        </div>
+        <div class="stat-box stat-oral" data-quick-filter="oral">
+          <span class="val" id="statOral">0</span>
+          <span class="lbl">仅口头</span>
+        </div>
+        <div class="stat-box stat-unknown" data-quick-filter="unknown">
+          <span class="val" id="statUnknown">0</span>
+          <span class="lbl">完全未知</span>
+        </div>
+        <div class="stat-box stat-core" data-quick-filter="core">
+          <span class="val" id="statCore">0 / 9</span>
+          <span class="lbl">核心已核实</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="risk-panel" id="riskPanel" aria-label="核心项核查提醒"></section>
+
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="filter-group" id="filterGroup">
+          <button class="chip active" data-filter="all">全部 (59)</button>
+          <button class="chip" data-filter="core">核心必查 (9)</button>
+          <button class="chip" data-filter="unfilled">未填写</button>
+          <button class="chip" data-filter="oral">仅口头</button>
+          <button class="chip" data-filter="unknown">未知</button>
+          <button class="chip" data-filter="verified">已核实</button>
+          <button class="chip" id="chipDiff" data-filter="diff" style="display:none;">状态不一致</button>
+        </div>
+        <div class="search-box">
+          <input id="searchInput" type="search" placeholder="搜索题目或已填内容…" />
+        </div>
+      </div>
+
+      <div class="compare-bar" id="compareBar">
+        <span id="compareBarText">已加载对方填写的清单，当前为「双人对照」视图。</span>
+        <div class="actions">
+          <button class="btn" id="btnToggleCompare">切换为单人填写</button>
+          <button class="btn btn-danger" id="btnClearPartner">移除对比</button>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="actions">
+          <button class="btn btn-primary" id="btnOpenShare">🔗 分享 / 导出 / 对比</button>
+          <button class="btn" id="btnCopyMd">复制 Markdown</button>
+          <button class="btn" id="btnExportJson">导出备份</button>
+          <button class="btn" id="btnImportJson">导入备份</button>
+          <button class="btn" id="btnPrint">打印 / 存 PDF</button>
+          <button class="btn btn-danger" id="btnReset">清空</button>
+        </div>
+        <span class="save-indicator" id="saveIndicator">已启用自动保存</span>
+      </div>
+      <input type="file" id="importFile" class="hidden-file" accept=".json,.html,.htm,application/json,text/html" />
+    </div>
+
+    <nav class="section-nav" id="sectionNav" aria-label="分类跳转"></nav>
+
+    <main id="checklistRoot"></main>
+
+    <footer class="footer-note">
+      提示：所有分享链接都把内容压缩在网址 <code>#</code> 后面（浏览器不会把 <code>#</code> 片段发给任何服务器），非常保护隐私。<br />
+      如果没有部署公网域名，推荐直接点击「分享 / 导出 / 对比 → 导出单文件网页」，把生成的 <code>.html</code> 文件直接发微信或邮件，对方打开就能看。
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Share / Export / Compare Modal -->
+  <div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="shareModalTitle">分享 / 导出 / 双人对比</h3>
+        <button class="modal-close" id="btnCloseShare" aria-label="关闭">×</button>
+      </div>
+
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-tab="link">生成分享链接</button>
+        <button class="tab-btn" data-tab="html">离线快照网页 (.html)</button>
+        <button class="tab-btn" data-tab="compare">双人互填对比</button>
+      </div>
+
+      <!-- Tab 1: Share Link -->
+      <div class="tab-pane active" id="tab-link">
+        <p>将你当前填写的内容打包到网址 <code>#s=...</code> 片段中。仅当你把网页部署到公网域名（如 Vercel / Cloudflare Pages / GitHub Pages）后，别人点链接才可直接打开。</p>
+
+        <div class="option-card">
+          <div class="radio-row">
+            <label class="radio-pill">
+              <input type="radio" name="shareMode" value="ro" checked />
+              <span><strong>只读快照</strong><span class="check-sub">适合发给好友/家人把关</span></span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="shareMode" value="rw" />
+              <span><strong>可继续编辑</strong><span class="check-sub">对方可保存到本机或互填对比</span></span>
+            </label>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="chkIncludePrivateLink" />
+            <span>
+              <strong>包含第 8 部分「直觉自检 / 不敢问的问题」</strong>
+              <span class="check-sub">默认不勾选，避免发给对方时意外暴露你的顾虑或违和感。</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="btnGenLink">生成并复制分享链接</button>
+          <button class="btn" id="btnCopyBlankLink">复制空白版链接</button>
+        </div>
+
+        <textarea class="share-output" id="shareLinkOutput" readonly placeholder="点击上方按钮生成分享链接…"></textarea>
+        <div class="note-box" id="shareLinkMeta">
+          如果当前是从本地磁盘（<code>file://</code>）打开的，生成的链接只在本机有效；想发给微信里的别人，请切换到「离线快照网页 (.html)」或把本页面部署到静态托管平台。
+        </div>
+      </div>
+
+      <!-- Tab 2: Standalone HTML Snapshot -->
+      <div class="tab-pane" id="tab-html">
+        <p>生成一个<strong>自带你当前全部填写内容的独立网页文件（.html）</strong>，不需要服务器、不需要联网，直接通过微信 / 邮件发给对方或自己跨设备备份。</p>
+
+        <div class="option-card">
+          <div class="radio-row">
+            <label class="radio-pill">
+              <input type="radio" name="htmlMode" value="ro" checked />
+              <span><strong>只读快照网页</strong><span class="check-sub">对方点开只能查看，不能误改</span></span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="htmlMode" value="rw" />
+              <span><strong>可编辑 / 可导入对比</strong><span class="check-sub">适合双方互换文件逐题核对</span></span>
+            </label>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="chkIncludePrivateHtml" />
+            <span>
+              <strong>包含第 8 部分「直觉自检 / 不敢问的问题」</strong>
+              <span class="check-sub">发给对方前建议保持关闭；自己备份或发给信任好友时再勾选。</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="btnDownloadSnapshotHtml">下载含答案的网页 (.html)</button>
+          <button class="btn" id="btnDownloadBlankHtml">下载空白版网页 (.html)</button>
+          <button class="btn" id="btnDownloadMd">下载文字报告 (.md)</button>
+        </div>
+
+        <div class="note-box">
+          小技巧：你也可以把「对方填写的快照 .html」直接导进「双人互填对比」里，系统会自动把两份答案并排摆出来。
+        </div>
+      </div>
+
+      <!-- Tab 3: Compare -->
+      <div class="tab-pane" id="tab-compare">
+        <p>导入对方填好的<strong>分享链接</strong>、<strong>快照网页 (.html)</strong> 或 <strong>JSON 备份</strong>，网页会自动并排展示「我填的 vs 对方填的」，并标出核实状态不一致的题目。</p>
+
+        <div class="option-card">
+          <label for="compareLinkInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">方式一：粘贴对方发来的分享链接（或 <code>#s=...</code> 片段）</label>
+          <textarea class="share-output" id="compareLinkInput" style="margin-top:0;" placeholder="粘贴完整链接，或只粘贴 #s=... 这一段"></textarea>
+          <div class="actions" style="margin-top:8px;">
+            <button class="btn btn-partner" id="btnImportCompareLink">解析链接并开始对比</button>
+          </div>
+        </div>
+
+        <div class="option-card">
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px;">方式二：上传对方的快照网页 (.html) 或备份 (.json)</div>
+          <div class="actions">
+            <button class="btn" id="btnImportCompareFile">选择文件并对比</button>
+          </div>
+          <input type="file" id="compareFile" class="hidden-file" accept=".html,.htm,.json,text/html,application/json" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal modal-sm">
+      <h3 id="confirmTitle">确认清空全部内容？</h3>
+      <p>这会清除你在本机浏览器里保存的所有填写内容和状态标记，建议清空前先「导出备份」。</p>
+      <div class="modal-actions">
+        <button class="btn" id="btnCancelReset">取消</button>
+        <button class="btn btn-danger" id="btnConfirmReset">确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="embedded-snapshot" type="application/json"></script>
+
+  <script>
+    const STORAGE_KEY = "flash_marriage_checklist_v1";
+    const PARTNER_KEY = "flash_marriage_checklist_partner_v1";
+
+    const SECTIONS = [
+      {
+        id: "identity",
+        title: "一、身份与法律底线",
+        desc: "最优先项，建议尽量通过证件原件、官方平台核实。",
+        questions: [
+          { id: 1, label: "真实全名 / 曾用名", hint: "是否与身份证、户口本一致" },
+          { id: 2, label: "出生年月日 / 身份证号", hint: "是否亲眼看过身份证原件", core: true },
+          { id: 3, label: "户籍地 / 现住址", hint: "现住址是本人/父母名下还是租房" },
+          { id: 4, label: "最高学历 / 毕业院校 / 专业", hint: "是否核对过学信网或毕业证" },
+          { id: 5, label: "婚史（未婚 / 离异 / 丧偶）", hint: "若有离异，了解时间与真实原因", core: true },
+          { id: 6, label: "生育史（有无子女 / 抚养权 / 抚养费）", hint: "是否有未告知过的孩子或抚养义务", core: true },
+          { id: 7, label: "有无犯罪记录 / 涉诉记录 / 失信被执行人（限高）", hint: "可在裁判文书网、执行信息公开网查询", core: true },
+          { id: 8, label: "个人征信报告（详版）", hint: "是否双方互看过近期详版征信", core: true },
+          { id: 9, label: "工作单位全称 / 岗位 / 入职时长", hint: "真实性、社保/个税情况是否核实" }
+        ]
+      },
+      {
+        id: "finance",
+        title: "二、财务与债务状况",
+        desc: "婚前把账摊清楚，比婚后再发现安全得多。",
+        questions: [
+          { id: 10, label: "税后年收入 / 发薪方式 / 稳定性", hint: "固定薪资还是提成/项目制" },
+          { id: 11, label: "存款与流动资产", hint: "现金、理财、股票、基金等大致范围" },
+          { id: 12, label: "房产情况", hint: "几套、城市、何时买、房产证写谁、有无贷款" },
+          { id: 13, label: "车辆及其他大额资产", hint: "全款/贷款、估值、是否在本人名下" },
+          { id: 14, label: "全部负债", hint: "房贷、车贷、信用卡、网贷、消费贷、亲友借款等", core: true },
+          { id: 15, label: "有无替他人担保 / 借名买房买车 / 共同投资", hint: "隐性连带责任风险" },
+          { id: 16, label: "日常消费习惯", hint: "储蓄率、有无冲动消费/高风险炒股炒币/打赏/赌博" },
+          { id: 17, label: "是否需要定期贴补原生家庭", hint: "金额、频率、原因、预计持续多久" },
+          { id: 18, label: "婚后财务管理方式", hint: "共同账户 / 各自管 / 谁管账 / 家用分担比例" },
+          { id: 19, label: "彩礼、嫁妆、婚房加名、婚前协议的意见", hint: "双方及双方家庭是否能达成一致" }
+        ]
+      },
+      {
+        id: "health",
+        title: "三、健康与不良嗜好",
+        desc: "关乎长期生活质量和未来生育安排。",
+        questions: [
+          { id: 20, label: "婚前全面体检 + 婚检意愿与结果", hint: "是否愿意互看完整体检/婚检报告", core: true },
+          { id: 21, label: "重大疾病史 / 手术史 / 慢性病 / 长期用药", hint: "如心脏、甲状腺、肾病、癫痫等" },
+          { id: 22, label: "传染病情况", hint: "乙肝、梅毒、HIV 等常规筛查结果" },
+          { id: 23, label: "心理 / 精神健康史", hint: "抑郁、焦虑、双相、躁郁等及治疗情况" },
+          { id: 24, label: "家族遗传病史", hint: "直系亲属中的重大遗传或高发疾病" },
+          { id: 25, label: "抽烟频率 / 饮酒频率及酒品", hint: "喝多后是睡觉还是失控/发脾气" },
+          { id: 26, label: "有无成瘾行为", hint: "游戏、赌博、药物依赖、暴饮暴食等" },
+          { id: 27, label: "过敏源与急救相关事项", hint: "药物、食物、日常护理注意" }
+        ]
+      },
+      {
+        id: "family",
+        title: "四、原生家庭与社会关系",
+        desc: "真实生活里的人际网络，往往比单独相处更真实。",
+        questions: [
+          { id: 28, label: "父亲：职业 / 健康 / 退休金或医保 / 负债", hint: "养老是否已有基本保障" },
+          { id: 29, label: "母亲：职业 / 健康 / 退休金或医保 / 负债", hint: "养老是否已有基本保障" },
+          { id: 30, label: "父母感情状态 / 家庭氛围", hint: "开明、控制型、常吵架或高度依赖" },
+          { id: 31, label: "兄弟姐妹情况", hint: "数量、婚否、经济状况、是否需要帮扶" },
+          { id: 32, label: "对方父母对你的真实态度 / 对闪婚的态度", hint: "尊重、急于催婚还是有所保留" },
+          { id: 33, label: "是否见过对方的真实核心朋友或同事", hint: "见过几位、圈子氛围、侧面评价如何", core: true },
+          { id: 34, label: "过往感情史", hint: "几段、最长多久、最近一次分手时间及原因" },
+          { id: 35, label: "与前任是否断干净", hint: "有无财务、共同宠物、孩子或频繁联系" }
+        ]
+      },
+      {
+        id: "character",
+        title: "五、性格、情绪与冲突处理",
+        desc: "决定你们过得是否舒心、遇事是否安全。",
+        questions: [
+          { id: 36, label: "最讨厌别人做什么（底线 / 雷点）", hint: "明确彼此最介意的行为" },
+          { id: 37, label: "吵架时的典型反应", hint: "沟通 / 冷战多久 / 骂人 / 摔东西 / 动手 / 威胁分手或自残" },
+          { id: 38, label: "遇到挫折或高压时怎么宣泄情绪", hint: "独处、倾诉、暴躁还是逃避失联" },
+          { id: 39, label: "是否容易翻旧账 / 说狠话 / 推卸责任 / 难道歉", hint: "复盘近期小摩擦时的表现" },
+          { id: 40, label: "是否有较强的控制欲", hint: "管穿着、管社交、查手机、要求顺从" },
+          { id: 41, label: "异性边界感", hint: "有无暧昧不清的“好哥们 / 干妹妹 / 知己”" },
+          { id: 42, label: "我们目前是否发生过一次真正的分歧？怎么解决的？", hint: "没经历过分歧的关系，风险往往被低估" }
+        ]
+      },
+      {
+        id: "lifestyle",
+        title: "六、日常生活与边界",
+        desc: "日复一日的小事，最容易消磨闪婚的新鲜感。",
+        questions: [
+          { id: 43, label: "作息习惯", hint: "早起 / 熬夜 / 午睡 / 打呼噜 / 睡眠浅" },
+          { id: 44, label: "饮食习惯与忌口", hint: "口味偏好、做饭意愿、卫生标准" },
+          { id: 45, label: "家务分工预期", hint: "谁做饭、谁打扫、还是共同分担/请阿姨" },
+          { id: 46, label: "宠物态度", hint: "养不养、是否怕毛或过敏" },
+          { id: 47, label: "宗教信仰 / 价值观有无重大冲突", hint: "对重要社会或家庭议题的基本态度" },
+          { id: 48, label: "独处空间与社交频率需求", hint: "是否黏人、周末一般怎么过" },
+          { id: 49, label: "过年过节回谁家 / 父母是否同住或有钥匙", hint: "小家庭边界是否清楚" }
+        ]
+      },
+      {
+        id: "future",
+        title: "七、婚后规划与重大共识",
+        desc: "把未来 3～5 年的大方向先对齐。",
+        questions: [
+          { id: 50, label: "未来 3～5 年定居城市 / 职业变动计划", hint: "是否可能外派、出国、创业或脱产学习" },
+          { id: 51, label: "生育计划", hint: "要不要、要几个、何时要、若难生育怎么办" },
+          { id: 52, label: "孩子谁带 / 姓氏 / 教育理念", hint: "自己带、父母帮忙还是保姆" },
+          { id: 53, label: "双方父母生病 / 失能时的养老责任分担", hint: "时间与金钱怎么安排" },
+          { id: 54, label: "对婚姻破裂底线的共识", hint: "出轨、家暴、赌博、隐瞒巨额债务等如何处理" },
+          { id: 55, label: "为什么急着现在领证（时间压力来自哪里）", hint: "是感情笃定，还是催婚/年龄/买房/怀孕/对方催促", core: true }
+        ]
+      },
+      {
+        id: "intuition",
+        title: "八、你自己的直觉自检",
+        desc: "安静下来问自己，不急着迎合任何人。",
+        questions: [
+          { id: 56, label: "我决定闪婚最核心的 3 个理由", hint: "写具体事实，少写“感觉不错”" },
+          { id: 57, label: "这一个月里，曾让我觉得“有点不对劲 / 有点勉强”的瞬间", hint: "违和感清单，哪怕很小也先记下来" },
+          { id: 58, label: "如果必须再等 6 个月才能领证，我的第一反应是什么？", hint: "松口气 / 无所谓 / 焦虑 / 对方会生气" },
+          { id: 59, label: "我有没有不敢问对方的问题？是什么？", hint: "越不敢问的问题，越值得在领证前问清楚" }
+        ]
+      }
+    ];
+
+    const ALL_QUESTIONS = SECTIONS.flatMap((s) =>
+      s.questions.map((q) => ({ ...q, sectionId: s.id, sectionTitle: s.title }))
+    );
+    const PRIVATE_IDS = new Set(
+      SECTIONS.find((s) => s.id === "intuition").questions.map((q) => q.id)
+    );
+    const TOTAL = ALL_QUESTIONS.length;
+    const CORE_QUESTIONS = ALL_QUESTIONS.filter((q) => q.core);
+
+    const STATUS_LABELS = {
+      verified: "✅ 已核实",
+      oral: "🗣️ 仅口头",
+      unknown: "❓ 未知"
+    };
+
+    const STATUS_SHORT = {
+      verified: "v",
+      oral: "o",
+      unknown: "u"
+    };
+    const SHORT_TO_STATUS = {
+      v: "verified",
+      o: "oral",
+      u: "unknown"
+    };
+
+    const defaultState = () => ({
+      meta: { partner: "", knownDate: "", planDate: "" },
+      answers: {},
+      updatedAt: null
+    });
+
+    let state = loadLocalState();
+    let partnerState = loadPartnerState();
+    let viewingShared = false;
+    let readOnly = false;
+    let sharedSourceLabel = "";
+    let sharedPayloadCache = null;
+    let compareMode = Boolean(partnerState);
+    let currentFilter = "all";
+    let searchQuery = "";
+    let toastTimer = null;
+
+    function normalizeState(raw) {
+      if (!raw || typeof raw !== "object") return defaultState();
+      const answers = {};
+      if (raw.answers && typeof raw.answers === "object") {
+        for (const [k, v] of Object.entries(raw.answers)) {
+          if (v && typeof v === "object") {
+            answers[k] = {
+              text: typeof v.text === "string" ? v.text : "",
+              status: ["verified", "oral", "unknown"].includes(v.status) ? v.status : ""
+            };
+          }
+        }
+      }
+      return {
+        meta: {
+          partner: typeof raw.meta?.partner === "string" ? raw.meta.partner : "",
+          knownDate: typeof raw.meta?.knownDate === "string" ? raw.meta.knownDate : "",
+          planDate: typeof raw.meta?.planDate === "string" ? raw.meta.planDate : ""
+        },
+        answers,
+        updatedAt: raw.updatedAt || null
+      };
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return normalizeState(JSON.parse(raw));
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function loadPartnerState() {
+      try {
+        const raw = localStorage.getItem(PARTNER_KEY);
+        if (!raw) return null;
+        return normalizeState(JSON.parse(raw));
+      } catch {
+        return null;
+      }
+    }
+
+    function saveState() {
+      if (viewingShared || readOnly) {
+        document.getElementById("saveIndicator").textContent = readOnly
+          ? "只读快照（未修改本机记录）"
+          : "预览分享中（点击顶部按钮保存）";
+        return;
+      }
+      state.updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const d = new Date(state.updatedAt);
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        const ss = String(d.getSeconds()).padStart(2, "0");
+        document.getElementById("saveIndicator").textContent = `已自动保存 ${hh}:${mm}:${ss}`;
+      } catch {
+        document.getElementById("saveIndicator").textContent = "保存失败（存储空间不足）";
+      }
+    }
+
+    function savePartnerState(next) {
+      partnerState = next ? normalizeState(next) : null;
+      try {
+        if (partnerState) {
+          localStorage.setItem(PARTNER_KEY, JSON.stringify(partnerState));
+        } else {
+          localStorage.removeItem(PARTNER_KEY);
+        }
+      } catch {
+        // ignore storage error
+      }
+      compareMode = Boolean(partnerState);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function getAnswer(id, source = state) {
+      return (source && source.answers && source.answers[id]) || { text: "", status: "" };
+    }
+
+    function setAnswerText(id, text) {
+      if (readOnly) return;
+      const prev = getAnswer(id);
+      state.answers[id] = { ...prev, text };
+      saveState();
+      updateStats();
+    }
+
+    function toggleStatus(id, status) {
+      if (readOnly) return;
+      const prev = getAnswer(id);
+      const nextStatus = prev.status === status ? "" : status;
+      state.answers[id] = { ...prev, status: nextStatus };
+      saveState();
+      updateCardVisual(id);
+      updateStats();
+      if (currentFilter !== "all") {
+        renderChecklist();
+      }
+    }
+
+    function updateCardVisual(id) {
+      const card = document.querySelector(`.q-card[data-id="${id}"]`);
+      if (!card) return;
+      const status = getAnswer(id).status;
+      card.classList.remove("status-verified", "status-oral", "status-unknown");
+      if (status) card.classList.add(`status-${status}`);
+      card.querySelectorAll(".st-btn").forEach((btn) => {
+        const s = btn.dataset.status;
+        btn.classList.remove("active-verified", "active-oral", "active-unknown");
+        if (s === status) btn.classList.add(`active-${s}`);
+      });
+    }
+
+    function autoResize(el) {
+      el.style.height = "auto";
+      el.style.height = Math.max(40, el.scrollHeight) + "px";
+    }
+
+    function isDiffQuestion(q) {
+      if (!compareMode || !partnerState) return false;
+      const a = getAnswer(q.id, state);
+      const b = getAnswer(q.id, partnerState);
+      if (a.status && b.status && a.status !== b.status) return true;
+      const hasA = a.text.trim().length > 0;
+      const hasB = b.text.trim().length > 0;
+      if (hasA !== hasB) return true;
+      return false;
+    }
+
+    /* Compact encoding / decoding for URL hash sharing */
+    function toCompactPayload(srcState, { mode = "ro", includePrivate = false } = {}) {
+      const a = {};
+      for (const q of ALL_QUESTIONS) {
+        if (!includePrivate && PRIVATE_IDS.has(q.id)) continue;
+        const item = getAnswer(q.id, srcState);
+        const text = item.text.trim();
+        const st = STATUS_SHORT[item.status] || "";
+        if (text || st) {
+          a[String(q.id)] = [text, st];
+        }
+      }
+      return {
+        v: 1,
+        ro: mode === "ro" ? 1 : 0,
+        t: new Date().toISOString(),
+        m: [
+          srcState.meta.partner || "",
+          srcState.meta.knownDate || "",
+          srcState.meta.planDate || ""
+        ],
+        a
+      };
+    }
+
+    function fromCompactPayload(payload) {
+      if (!payload || typeof payload !== "object") throw new Error("invalid payload");
+      // Support full JSON backup format as well
+      if (payload.answers && typeof payload.answers === "object") {
+        return {
+          state: normalizeState(payload),
+          ro: Boolean(payload.ro),
+          t: payload.updatedAt || null
+        };
+      }
+      const answers = {};
+      if (payload.a && typeof payload.a === "object") {
+        for (const [k, val] of Object.entries(payload.a)) {
+          if (Array.isArray(val)) {
+            answers[k] = {
+              text: typeof val[0] === "string" ? val[0] : "",
+              status: SHORT_TO_STATUS[val[1]] || ""
+            };
+          }
+        }
+      }
+      const m = Array.isArray(payload.m) ? payload.m : [];
+      return {
+        state: {
+          meta: {
+            partner: typeof m[0] === "string" ? m[0] : "",
+            knownDate: typeof m[1] === "string" ? m[1] : "",
+            planDate: typeof m[2] === "string" ? m[2] : ""
+          },
+          answers,
+          updatedAt: payload.t || null
+        },
+        ro: payload.ro === 1,
+        t: payload.t || null
+      };
+    }
+
+    function bytesToBase64Url(bytes) {
+      let binary = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    }
+
+    function base64UrlToBytes(b64url) {
+      let b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    async function encodeShareToken(payload) {
+      const jsonBytes = new TextEncoder().encode(JSON.stringify(payload));
+      if (typeof CompressionStream !== "undefined") {
+        const cs = new CompressionStream("deflate-raw");
+        const writer = cs.writable.getWriter();
+        writer.write(jsonBytes);
+        writer.close();
+        const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+        return "z." + bytesToBase64Url(compressed);
+      }
+      return "u." + bytesToBase64Url(jsonBytes);
+    }
+
+    async function decodeShareToken(token) {
+      const cleaned = token.trim();
+      let payloadStr = "";
+      if (cleaned.startsWith("z.")) {
+        if (typeof DecompressionStream === "undefined") {
+          throw new Error("当前浏览器不支持解压该链接，请换用 Chrome / Safari / Edge 打开。");
+        }
+        const bytes = base64UrlToBytes(cleaned.slice(2));
+        const ds = new DecompressionStream("deflate-raw");
+        const writer = ds.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        const decompressed = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+        payloadStr = new TextDecoder().decode(decompressed);
+      } else if (cleaned.startsWith("u.")) {
+        const bytes = base64UrlToBytes(cleaned.slice(2));
+        payloadStr = new TextDecoder().decode(bytes);
+      } else {
+        throw new Error("链接格式无法识别");
+      }
+      return fromCompactPayload(JSON.parse(payloadStr));
+    }
+
+    function extractTokenFromInput(str) {
+      const raw = String(str || "").trim();
+      if (!raw) return "";
+      const m = raw.match(/#s=([zu]\.[A-Za-z0-9\-_]+)/);
+      if (m) return m[1];
+      const m2 = raw.match(/^([zu]\.[A-Za-z0-9\-_]+)$/);
+      if (m2) return m2[1];
+      return "";
+    }
+
+    function extractEmbeddedSnapshotFromHtml(htmlText) {
+      const m = String(htmlText).match(/<script[^>]*id=["']embedded-snapshot["'][^>]*>([\s\S]*?)<\/script>/i);
+      if (!m || !m[1].trim()) return null;
+      return fromCompactPayload(JSON.parse(m[1].trim()));
+    }
+
+    function buildStandaloneHtml(embeddedPayloadOrNull) {
+      const doc = document.documentElement.cloneNode(true);
+      // Clean transient runtime states in cloned DOM
+      const toast = doc.querySelector("#toast");
+      if (toast) { toast.classList.remove("show"); toast.textContent = ""; }
+      doc.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
+      const banner = doc.querySelector("#sharedBanner");
+      if (banner) banner.classList.remove("show", "ro");
+      const root = doc.querySelector("#checklistRoot");
+      if (root) root.innerHTML = "";
+      const nav = doc.querySelector("#sectionNav");
+      if (nav) nav.innerHTML = "";
+      const risk = doc.querySelector("#riskPanel");
+      if (risk) risk.innerHTML = "";
+      const compareBar = doc.querySelector("#compareBar");
+      if (compareBar) compareBar.classList.remove("show");
+      const shareOut = doc.querySelector("#shareLinkOutput");
+      if (shareOut) shareOut.value = "";
+      const cmpIn = doc.querySelector("#compareLinkInput");
+      if (cmpIn) cmpIn.value = "";
+
+      const slot = doc.querySelector("#embedded-snapshot");
+      if (slot) {
+        if (embeddedPayloadOrNull) {
+          slot.textContent = JSON.stringify(embeddedPayloadOrNull).replace(/</g, "\\u003c");
+        } else {
+          slot.textContent = "";
+        }
+      }
+      return "<!DOCTYPE html>\n" + doc.outerHTML;
+    }
+
+    function updateMetaInputs() {
+      const partnerEl = document.getElementById("metaPartner");
+      const knownEl = document.getElementById("metaKnownDate");
+      const planEl = document.getElementById("metaPlanDate");
+      partnerEl.value = state.meta.partner || "";
+      knownEl.value = state.meta.knownDate || "";
+      planEl.value = state.meta.planDate || "";
+      partnerEl.disabled = readOnly;
+      knownEl.disabled = readOnly;
+      planEl.disabled = readOnly;
+    }
+
+    function updateSharedBanner() {
+      const banner = document.getElementById("sharedBanner");
+      const title = document.getElementById("sharedBannerTitle");
+      const sub = document.getElementById("sharedBannerSub");
+      const actions = document.getElementById("sharedBannerActions");
+
+      if (!viewingShared) {
+        banner.classList.remove("show", "ro");
+        return;
+      }
+
+      banner.classList.add("show");
+      banner.classList.toggle("ro", readOnly);
+      const timeStr = sharedPayloadCache?.t
+        ? new Date(sharedPayloadCache.t).toLocaleString("zh-CN", { hour12: false })
+        : "";
+      title.textContent = readOnly
+        ? `当前正在查看${sharedSourceLabel}（只读快照）`
+        : `当前正在预览${sharedSourceLabel}`;
+      sub.textContent = `${timeStr ? "导出时间：" + timeStr + " · " : ""}不会自动覆盖你本机原有的填写记录。`;
+
+      actions.innerHTML = "";
+
+      const btnSaveLocal = document.createElement("button");
+      btnSaveLocal.className = "btn btn-primary";
+      btnSaveLocal.textContent = "保存到我的本机并编辑";
+      btnSaveLocal.addEventListener("click", () => {
+        viewingShared = false;
+        readOnly = false;
+        saveState();
+        updateMetaInputs();
+        updateSharedBanner();
+        renderChecklist();
+        updateStats();
+        try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+        showToast("已保存到你的本机浏览器，现在可以自由编辑");
+      });
+      actions.appendChild(btnSaveLocal);
+
+      const btnAsPartner = document.createElement("button");
+      btnAsPartner.className = "btn btn-partner";
+      btnAsPartner.textContent = "作为对方回答导入并对比";
+      btnAsPartner.addEventListener("click", () => {
+        const incoming = normalizeState(state);
+        state = loadLocalState();
+        viewingShared = false;
+        readOnly = false;
+        savePartnerState(incoming);
+        updateMetaInputs();
+        updateSharedBanner();
+        updateCompareUI();
+        renderChecklist();
+        updateStats();
+        try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+        showToast("已导入对方回答，切换为双人对比视图");
+      });
+      actions.appendChild(btnAsPartner);
+
+      const btnBackLocal = document.createElement("button");
+      btnBackLocal.className = "btn";
+      btnBackLocal.textContent = "回到我的记录";
+      btnBackLocal.addEventListener("click", () => {
+        state = loadLocalState();
+        viewingShared = false;
+        readOnly = false;
+        updateMetaInputs();
+        updateSharedBanner();
+        renderChecklist();
+        updateStats();
+        try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+      });
+      actions.appendChild(btnBackLocal);
+    }
+
+    function updateCompareUI() {
+      const bar = document.getElementById("compareBar");
+      const text = document.getElementById("compareBarText");
+      const toggleBtn = document.getElementById("btnToggleCompare");
+      const chipDiff = document.getElementById("chipDiff");
+
+      if (!partnerState) {
+        bar.classList.remove("show");
+        chipDiff.style.display = "none";
+        if (currentFilter === "diff") setFilter("all");
+        return;
+      }
+
+      bar.classList.add("show");
+      chipDiff.style.display = "inline-block";
+      const partnerFilled = ALL_QUESTIONS.filter((q) => {
+        const a = getAnswer(q.id, partnerState);
+        return a.text.trim() || a.status;
+      }).length;
+      const diffCount = ALL_QUESTIONS.filter(isDiffQuestion).length;
+      chipDiff.textContent = `状态/填写差异 (${diffCount})`;
+      chipDiff.classList.toggle("compare-active", currentFilter === "diff");
+
+      if (compareMode) {
+        text.textContent = `双人对照中：对方已填/已标 ${partnerFilled} 项，差异/待对齐 ${diffCount} 项。`;
+        toggleBtn.textContent = "切换为单人填写";
+      } else {
+        text.textContent = `已加载对方记录（${partnerFilled} 项），当前隐藏对比列。`;
+        toggleBtn.textContent = "展开双人对照";
+      }
+    }
+
+    function updateStats() {
+      let filled = 0;
+      let verified = 0;
+      let oral = 0;
+      let unknown = 0;
+      let filledNoStatus = 0;
+      let coreVerified = 0;
+
+      for (const q of ALL_QUESTIONS) {
+        const a = getAnswer(q.id);
+        const hasText = a.text.trim().length > 0;
+        if (hasText) filled++;
+        if (a.status === "verified") {
+          verified++;
+          if (q.core) coreVerified++;
+        } else if (a.status === "oral") {
+          oral++;
+        } else if (a.status === "unknown") {
+          unknown++;
+        } else if (hasText) {
+          filledNoStatus++;
+        }
+      }
+
+      const pct = Math.round((filled / TOTAL) * 100);
+      document.getElementById("progressTitle").textContent = readOnly
+        ? "快照填写进度（只读）"
+        : "整体填写进度";
+      document.getElementById("progressText").textContent = `已填写 ${filled} / ${TOTAL}（${pct}%）`;
+      document.getElementById("statFilled").textContent = filled;
+      document.getElementById("statVerified").textContent = verified;
+      document.getElementById("statOral").textContent = oral;
+      document.getElementById("statUnknown").textContent = unknown;
+      document.getElementById("statCore").textContent = `${coreVerified} / ${CORE_QUESTIONS.length}`;
+
+      document.getElementById("segVerified").style.width = `${(verified / TOTAL) * 100}%`;
+      document.getElementById("segOral").style.width = `${(oral / TOTAL) * 100}%`;
+      document.getElementById("segUnknown").style.width = `${(unknown / TOTAL) * 100}%`;
+      document.getElementById("segFilled").style.width = `${(filledNoStatus / TOTAL) * 100}%`;
+
+      updateRiskPanel(coreVerified);
+      updateSectionNavCounts();
+      updateCompareUI();
+    }
+
+    function updateRiskPanel(coreVerified) {
+      const panel = document.getElementById("riskPanel");
+      const unverifiedCore = CORE_QUESTIONS.filter((q) => getAnswer(q.id).status !== "verified");
+
+      if (unverifiedCore.length === 0) {
+        panel.innerHTML = `
+          <h3>✅ 核心必查项已全部标记为「已核实」</h3>
+          <p class="risk-ok">这 ${CORE_QUESTIONS.length} 项关键信息都已核实，接下来重点看看性格冲突、生活习惯和直觉自检里的违和感。</p>
+        `;
+        return;
+      }
+
+      const tagsHtml = unverifiedCore
+        .map((q) => {
+          const st = getAnswer(q.id).status;
+          const cls = st === "oral" ? "oral" : st === "unknown" ? "unknown" : "unset";
+          const mark = st === "oral" ? "🗣️" : st === "unknown" ? "❓" : "○";
+          return `<a class="risk-tag ${cls}" href="#q-${q.id}" data-jump="${q.id}">${mark} #${q.id} ${escapeHtml(q.label.split("（")[0])}</a>`;
+        })
+        .join("");
+
+      panel.innerHTML = `
+        <h3>
+          <span>领证前核心核查提醒</span>
+          <span style="font-size:12.5px;font-weight:500;">待核实 ${unverifiedCore.length} / ${CORE_QUESTIONS.length} 项（已核实 ${coreVerified}）</span>
+        </h3>
+        <p>以下项目最容易在闪婚中造成重大风险，点击可直接跳到对应题目：</p>
+        <div class="risk-list">${tagsHtml}</div>
+      `;
+
+      panel.querySelectorAll("[data-jump]").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          const targetId = link.dataset.jump;
+          if (currentFilter !== "all" && currentFilter !== "core") {
+            setFilter("all");
+          }
+          const el = document.getElementById(`q-${targetId}`);
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            const input = el.querySelector("textarea");
+            if (input && !input.disabled) setTimeout(() => input.focus({ preventScroll: true }), 260);
+          }
+        });
+      });
+    }
+
+    function renderSectionNav() {
+      const nav = document.getElementById("sectionNav");
+      nav.innerHTML = SECTIONS.map(
+        (s) =>
+          `<a class="nav-pill" href="#sec-${s.id}" data-sec="${s.id}">${escapeHtml(
+            s.title.replace(/^[一二三四五六七八]、/, "")
+          )}<span id="nav-count-${s.id}">0/${s.questions.length}</span></a>`
+      ).join("");
+    }
+
+    function updateSectionNavCounts() {
+      for (const s of SECTIONS) {
+        const done = s.questions.filter((q) => {
+          const a = getAnswer(q.id);
+          return a.text.trim().length > 0 || a.status;
+        }).length;
+        const el = document.getElementById(`nav-count-${s.id}`);
+        if (el) el.textContent = `${done}/${s.questions.length}`;
+        const secCount = document.getElementById(`sec-count-${s.id}`);
+        if (secCount) secCount.textContent = `已填/已标 ${done} / ${s.questions.length}`;
+      }
+    }
+
+    function matchesFilter(q) {
+      const a = getAnswer(q.id);
+      const hasText = a.text.trim().length > 0;
+
+      if (currentFilter === "core" && !q.core) return false;
+      if (currentFilter === "unfilled" && hasText) return false;
+      if (currentFilter === "oral" && a.status !== "oral") return false;
+      if (currentFilter === "unknown" && a.status !== "unknown") return false;
+      if (currentFilter === "verified" && a.status !== "verified") return false;
+      if (currentFilter === "diff" && !isDiffQuestion(q)) return false;
+
+      if (searchQuery) {
+        const pText = partnerState ? getAnswer(q.id, partnerState).text : "";
+        const hay = `${q.id} ${q.label} ${q.hint || ""} ${a.text} ${pText}`.toLowerCase();
+        if (!hay.includes(searchQuery)) return false;
+      }
+      return true;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderMiniStatus(status) {
+      if (!status) return `<span class="mini-status none">未标记</span>`;
+      return `<span class="mini-status ${status}">${STATUS_LABELS[status]}</span>`;
+    }
+
+    function renderChecklist() {
+      const root = document.getElementById("checklistRoot");
+      let html = "";
+      let visibleTotal = 0;
+
+      for (const s of SECTIONS) {
+        const filtered = s.questions.filter(matchesFilter);
+        if (filtered.length === 0) continue;
+        visibleTotal += filtered.length;
+
+        const cardsHtml = filtered
+          .map((q) => {
+            const a = getAnswer(q.id);
+            const hasDiff = isDiffQuestion(q);
+            const stClass = a.status ? `status-${a.status}` : "";
+            const coreBadge = q.core ? `<span class="core-badge">核心</span>` : "";
+            const diffBadge = hasDiff ? `<span class="diff-badge">待对齐</span>` : "";
+            const hintHtml = q.hint ? `<div class="q-hint">${escapeHtml(q.hint)}</div>` : "";
+            const disAttr = readOnly ? "disabled" : "";
+
+            let bodyHtml = "";
+            if (compareMode && partnerState) {
+              const p = getAnswer(q.id, partnerState);
+              const pName = partnerState.meta.partner ? `对方（${escapeHtml(partnerState.meta.partner)}）` : "对方填写的";
+              const pText = p.text.trim();
+              bodyHtml = `
+                <div class="compare-grid">
+                  <div>
+                    <div class="compare-col-title">
+                      <span>我填写的</span>
+                      ${renderMiniStatus(a.status)}
+                    </div>
+                    <textarea class="q-input" rows="1" data-id="${q.id}" ${disAttr} placeholder="在这里填入已知信息…">${escapeHtml(a.text)}</textarea>
+                  </div>
+                  <div>
+                    <div class="compare-col-title">
+                      <span>${pName}</span>
+                      ${renderMiniStatus(p.status)}
+                    </div>
+                    <div class="partner-box ${pText ? "" : "empty"}">${pText ? escapeHtml(pText) : "（对方未填写）"}</div>
+                  </div>
+                </div>
+              `;
+            } else {
+              bodyHtml = `<textarea class="q-input" rows="1" data-id="${q.id}" ${disAttr} placeholder="${readOnly ? "（未填写）" : "在这里填入已知信息，或记下想进一步问的问题…"}">${escapeHtml(a.text)}</textarea>`;
+            }
+
+            return `
+              <article class="q-card ${stClass} ${hasDiff ? "has-diff" : ""}" id="q-${q.id}" data-id="${q.id}">
+                <div class="q-top">
+                  <div class="q-title-wrap">
+                    <span class="q-num">${String(q.id).padStart(2, "0")}</span>
+                    <div>
+                      <div class="q-label">${escapeHtml(q.label)}${coreBadge}${diffBadge}</div>
+                      ${hintHtml}
+                    </div>
+                  </div>
+                  <div class="status-group" role="group" aria-label="核实状态">
+                    <button type="button" class="st-btn ${a.status === "verified" ? "active-verified" : ""}" data-id="${q.id}" data-status="verified" ${disAttr}>✅ 已核实</button>
+                    <button type="button" class="st-btn ${a.status === "oral" ? "active-oral" : ""}" data-id="${q.id}" data-status="oral" ${disAttr}>🗣️ 仅口头</button>
+                    <button type="button" class="st-btn ${a.status === "unknown" ? "active-unknown" : ""}" data-id="${q.id}" data-status="unknown" ${disAttr}>❓ 未知</button>
+                  </div>
+                </div>
+                ${bodyHtml}
+              </article>
+            `;
+          })
+          .join("");
+
+        html += `
+          <section class="section-block" id="sec-${s.id}">
+            <div class="section-header">
+              <div>
+                <h2>${escapeHtml(s.title)}</h2>
+                <p class="section-desc">${escapeHtml(s.desc)}</p>
+              </div>
+              <span class="section-count" id="sec-count-${s.id}"></span>
+            </div>
+            <div class="question-list">${cardsHtml}</div>
+          </section>
+        `;
+      }
+
+      if (visibleTotal === 0) {
+        html = `<div class="empty-state">当前筛选条件下没有匹配的题目。试试切换筛选或清空搜索词。</div>`;
+      }
+
+      root.innerHTML = html;
+
+      root.querySelectorAll(".st-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          toggleStatus(Number(btn.dataset.id), btn.dataset.status);
+        });
+      });
+
+      root.querySelectorAll("textarea.q-input").forEach((ta) => {
+        autoResize(ta);
+        ta.addEventListener("input", () => {
+          autoResize(ta);
+          setAnswerText(Number(ta.dataset.id), ta.value);
+        });
+      });
+
+      updateSectionNavCounts();
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll("#filterGroup .chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.filter === filter);
+        if (c.dataset.filter === "diff") {
+          c.classList.toggle("compare-active", filter === "diff");
+        }
+      });
+      renderChecklist();
+    }
+
+    function buildMarkdown() {
+      const lines = [];
+      lines.push("# 闪婚前信息核对清单");
+      lines.push("");
+      const metaParts = [];
+      if (state.meta.partner.trim()) metaParts.push(`对方称呼：${state.meta.partner.trim()}`);
+      if (state.meta.knownDate) metaParts.push(`认识日期：${state.meta.knownDate}`);
+      if (state.meta.planDate) metaParts.push(`计划领证：${state.meta.planDate}`);
+      if (metaParts.length) {
+        lines.push(metaParts.join(" ｜ "));
+        lines.push("");
+      }
+
+      let verified = 0, oral = 0, unknown = 0, filled = 0;
+      for (const q of ALL_QUESTIONS) {
+        const a = getAnswer(q.id);
+        if (a.text.trim()) filled++;
+        if (a.status === "verified") verified++;
+        if (a.status === "oral") oral++;
+        if (a.status === "unknown") unknown++;
+      }
+      lines.push(`> 统计：已填 ${filled}/${TOTAL} ｜ ✅已核实 ${verified} ｜ 🗣️仅口头 ${oral} ｜ ❓未知 ${unknown}`);
+      lines.push("");
+
+      for (const s of SECTIONS) {
+        lines.push(`## ${s.title}`);
+        lines.push("");
+        for (const q of s.questions) {
+          const a = getAnswer(q.id);
+          const statusText = a.status ? STATUS_LABELS[a.status] : "⬜ 未标记";
+          const coreText = q.core ? "【核心】" : "";
+          const ansText = a.text.trim() ? a.text.trim().replace(/\n+/g, " / ") : "（未填写）";
+          lines.push(`${q.id}. ${coreText}**${q.label}**：${ansText} ｜ 状态：${statusText}`);
+        }
+        lines.push("");
+      }
+      return lines.join("\n");
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function copyText(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      }
+    }
+
+    async function handleImportPayloadObject(decoded, asPartner) {
+      if (asPartner) {
+        savePartnerState(decoded.state);
+        updateCompareUI();
+        renderChecklist();
+        updateStats();
+        document.getElementById("shareModal").classList.remove("open");
+        showToast("已导入对方记录，进入双人对比视图");
+      } else {
+        state = normalizeState(decoded.state);
+        viewingShared = false;
+        readOnly = false;
+        saveState();
+        updateMetaInputs();
+        updateSharedBanner();
+        renderChecklist();
+        updateStats();
+        showToast("备份已成功导入");
+      }
+    }
+
+    async function parseUploadedFile(file) {
+      const text = await file.text();
+      if (/\.html?$/i.test(file.name)) {
+        const embedded = extractEmbeddedSnapshotFromHtml(text);
+        if (!embedded) throw new Error("这个 HTML 文件里没有找到已保存的填写快照。");
+        return embedded;
+      }
+      return fromCompactPayload(JSON.parse(text));
+    }
+
+    function initEvents() {
+      const partnerEl = document.getElementById("metaPartner");
+      const knownEl = document.getElementById("metaKnownDate");
+      const planEl = document.getElementById("metaPlanDate");
+
+      partnerEl.addEventListener("input", () => {
+        if (readOnly) return;
+        state.meta.partner = partnerEl.value;
+        saveState();
+      });
+      knownEl.addEventListener("change", () => {
+        if (readOnly) return;
+        state.meta.knownDate = knownEl.value;
+        saveState();
+      });
+      planEl.addEventListener("change", () => {
+        if (readOnly) return;
+        state.meta.planDate = planEl.value;
+        saveState();
+      });
+
+      document.querySelectorAll("#filterGroup .chip").forEach((chip) => {
+        chip.addEventListener("click", () => setFilter(chip.dataset.filter));
+      });
+
+      document.querySelectorAll(".stat-box[data-quick-filter]").forEach((box) => {
+        box.addEventListener("click", () => {
+          const f = box.dataset.quickFilter;
+          setFilter(f === "filled" ? "all" : f);
+        });
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        renderChecklist();
+      });
+
+      document.getElementById("btnToggleCompare").addEventListener("click", () => {
+        compareMode = !compareMode;
+        if (!compareMode && currentFilter === "diff") currentFilter = "all";
+        updateCompareUI();
+        renderChecklist();
+      });
+
+      document.getElementById("btnClearPartner").addEventListener("click", () => {
+        savePartnerState(null);
+        updateCompareUI();
+        renderChecklist();
+        showToast("已移除对比记录");
+      });
+
+      document.getElementById("btnCopyMd").addEventListener("click", () => {
+        copyText(buildMarkdown(), "已复制 Markdown，可直接粘贴保存或发给我复盘");
+      });
+
+      document.getElementById("btnDownloadMd").addEventListener("click", () => {
+        const dateStr = new Date().toISOString().slice(0, 10);
+        downloadFile(`闪婚前信息核对清单-${dateStr}.md`, buildMarkdown(), "text/markdown;charset=utf-8");
+        showToast("已下载 Markdown 报告");
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const dateStr = new Date().toISOString().slice(0, 10);
+        downloadFile(`闪婚核对清单备份-${dateStr}.json`, JSON.stringify(state, null, 2), "application/json;charset=utf-8");
+        showToast("已导出 JSON 备份");
+      });
+
+      const importFile = document.getElementById("importFile");
+      document.getElementById("btnImportJson").addEventListener("click", () => importFile.click());
+      importFile.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const decoded = await parseUploadedFile(file);
+          await handleImportPayloadObject(decoded, false);
+        } catch (err) {
+          showToast(`导入失败：${err.message || "文件格式无效"}`);
+        }
+        importFile.value = "";
+      });
+
+      document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+      /* Share modal */
+      const shareModal = document.getElementById("shareModal");
+      document.getElementById("btnOpenShare").addEventListener("click", () => {
+        shareModal.classList.add("open");
+      });
+      document.getElementById("btnCloseShare").addEventListener("click", () => {
+        shareModal.classList.remove("open");
+      });
+      shareModal.addEventListener("click", (e) => {
+        if (e.target === shareModal) shareModal.classList.remove("open");
+      });
+
+      shareModal.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          shareModal.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          shareModal.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${target}`));
+        });
+      });
+
+      document.getElementById("btnGenLink").addEventListener("click", async () => {
+        const mode = shareModal.querySelector('input[name="shareMode"]:checked')?.value || "ro";
+        const includePrivate = document.getElementById("chkIncludePrivateLink").checked;
+        const payload = toCompactPayload(state, { mode, includePrivate });
+        const token = await encodeShareToken(payload);
+        const base = location.href.split("#")[0];
+        const url = `${base}#s=${token}`;
+        document.getElementById("shareLinkOutput").value = url;
+        const meta = document.getElementById("shareLinkMeta");
+        meta.textContent = `链接长度：${url.length} 字符（${mode === "ro" ? "只读快照" : "可继续编辑"}，${includePrivate ? "含第8部分" : "已隐藏第8部分"}）。所有内容仅编码在 # 片段中，不上传任何服务器。`;
+        await copyText(url, "已生成并复制分享链接");
+      });
+
+      document.getElementById("btnCopyBlankLink").addEventListener("click", () => {
+        const base = location.href.split("#")[0];
+        document.getElementById("shareLinkOutput").value = base;
+        copyText(base, "已复制空白版链接");
+      });
+
+      document.getElementById("btnDownloadSnapshotHtml").addEventListener("click", () => {
+        const mode = shareModal.querySelector('input[name="htmlMode"]:checked')?.value || "ro";
+        const includePrivate = document.getElementById("chkIncludePrivateHtml").checked;
+        const payload = toCompactPayload(state, { mode, includePrivate });
+        const html = buildStandaloneHtml(payload);
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const tag = mode === "ro" ? "只读快照" : "可编辑共享版";
+        downloadFile(`闪婚核对清单-${tag}-${dateStr}.html`, html, "text/html;charset=utf-8");
+        showToast("已下载含答案的独立网页 (.html)");
+      });
+
+      document.getElementById("btnDownloadBlankHtml").addEventListener("click", () => {
+        const html = buildStandaloneHtml(null);
+        downloadFile("闪婚核对清单-空白版.html", html, "text/html;charset=utf-8");
+        showToast("已下载空白版网页 (.html)");
+      });
+
+      document.getElementById("btnImportCompareLink").addEventListener("click", async () => {
+        const raw = document.getElementById("compareLinkInput").value;
+        const token = extractTokenFromInput(raw);
+        if (!token) {
+          showToast("没找到有效的 #s= 分享片段，请确认粘贴完整链接");
+          return;
+        }
+        try {
+          const decoded = await decodeShareToken(token);
+          await handleImportPayloadObject(decoded, true);
+          document.getElementById("compareLinkInput").value = "";
+        } catch (err) {
+          showToast(`解析失败：${err.message || "链接已损坏"}`);
+        }
+      });
+
+      const compareFile = document.getElementById("compareFile");
+      document.getElementById("btnImportCompareFile").addEventListener("click", () => compareFile.click());
+      compareFile.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const decoded = await parseUploadedFile(file);
+          await handleImportPayloadObject(decoded, true);
+        } catch (err) {
+          showToast(`导入失败：${err.message || "文件格式无效"}`);
+        }
+        compareFile.value = "";
+      });
+
+      /* Reset modal */
+      const confirmModal = document.getElementById("confirmModal");
+      document.getElementById("btnReset").addEventListener("click", () => {
+        if (readOnly) {
+          showToast("当前是只读快照，请先点击顶部「保存到我的本机」");
+          return;
+        }
+        confirmModal.classList.add("open");
+      });
+      document.getElementById("btnCancelReset").addEventListener("click", () => confirmModal.classList.remove("open"));
+      confirmModal.addEventListener("click", (e) => {
+        if (e.target === confirmModal) confirmModal.classList.remove("open");
+      });
+      document.getElementById("btnConfirmReset").addEventListener("click", () => {
+        state = defaultState();
+        localStorage.removeItem(STORAGE_KEY);
+        updateMetaInputs();
+        document.getElementById("saveIndicator").textContent = "已清空全部内容";
+        confirmModal.classList.remove("open");
+        setFilter("all");
+        updateStats();
+        showToast("已清空");
+      });
+    }
+
+    async function init() {
+      renderSectionNav();
+      initEvents();
+
+      // Priority 1: URL #s=... share link
+      const hashToken = extractTokenFromInput(location.hash);
+      if (hashToken) {
+        try {
+          const decoded = await decodeShareToken(hashToken);
+          sharedPayloadCache = decoded;
+          state = decoded.state;
+          viewingShared = true;
+          readOnly = decoded.ro;
+          sharedSourceLabel = "分享链接";
+        } catch (err) {
+          showToast(`分享链接读取失败：${err.message || "链接不完整"}`);
+        }
+      } else {
+        // Priority 2: Embedded snapshot inside standalone exported HTML
+        const slot = document.getElementById("embedded-snapshot");
+        if (slot && slot.textContent.trim()) {
+          try {
+            const decoded = fromCompactPayload(JSON.parse(slot.textContent.trim()));
+            sharedPayloadCache = decoded;
+            state = decoded.state;
+            viewingShared = true;
+            readOnly = decoded.ro;
+            sharedSourceLabel = "离线快照文件";
+          } catch {
+            // ignore corrupted embedded data
+          }
+        }
+      }
+
+      updateMetaInputs();
+      updateSharedBanner();
+      renderChecklist();
+      updateStats();
+
+      if (!viewingShared && state.updatedAt) {
+        const d = new Date(state.updatedAt);
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        document.getElementById("saveIndicator").textContent = `已恢复上次保存 ${hh}:${mm}`;
+      } else if (viewingShared) {
+        document.getElementById("saveIndicator").textContent = readOnly
+          ? "只读快照（未修改本机记录）"
+          : "预览分享中（未覆盖本机记录）";
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
